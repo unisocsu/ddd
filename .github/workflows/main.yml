@@ -6,36 +6,18 @@ jobs:
   tmate:
     runs-on: ubuntu-latest
     steps:
-      - name: Install dependencies and tmate
+      - name: Install GUI dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y tmate xvfb fluxbox curl
+          sudo apt-get install -y xvfb fluxbox curl
 
-      - name: Start tmate session
+      - name: Start Virtual Display (Xvfb)
         run: |
-          # הפעלת tmate ברקע בצורה תקינה באמצעות סוקט
-          tmate -S /tmp/tmate.sock new-session -d
-          
-          # המתנה שהחיבור ייווצר והצגת הנתונים בלוגים מיד
-          echo "Waiting for tmate connection..."
-          for i in {1..20}; do
-            SSH_CMD=$(tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}' 2>/dev/null || true)
-            if [ -n "$SSH_CMD" ]; then
-              echo "=========================================="
-              echo "SSH Connection Command:"
-              echo "$SSH_CMD"
-              echo "=========================================="
-              echo "Web Connection URL:"
-              tmate -S /tmp/tmate.sock display -p '#{tmate_web}'
-              echo "=========================================="
-              break
-            fi
-            sleep 3
-          done
-
-          # הכנה של מסך וירטואלי ברקע למקרה שנרצה להריץ דפדפן בהמשך
           export DISPLAY=:99
           Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 &
-          
-          # השארת השרת פתוח לעבודה
-          sleep 3600
+          echo "DISPLAY=:99" >> $GITHUB_ENV
+
+      - name: Setup tmate session
+        uses: mxschmitt/action-tmate@v3
+        with:
+          limit-access-to-actor: false
