@@ -22,10 +22,18 @@ jobs:
 
       - name: Setup SSH and Start Tunnel
         run: |
+          # הגדרת סיסמה למשתמש runner
           echo "runner:MyPassword123" | sudo chpasswd
-          sudo service ssh start
+
+          # פתיחת האפשרות להתחברות עם סיסמה בשרת ה-SSH
+          echo "PasswordAuthentication yes" | sudo tee -a /etc/ssh/sshd_config
+          echo "KbdInteractiveAuthentication yes" | sudo tee -a /etc/ssh/sshd_config
+          sudo service ssh restart
+
           echo "=========================================="
           echo "Starting Pinggy Tunnel..."
           echo "Password for SSH connection: MyPassword123"
           echo "=========================================="
+          
+          # הפעלת מנהרת TCP דרך Pinggy
           ssh -o StrictHostKeyChecking=no -p 443 -R 0:localhost:22 tcp@a.pinggy.io
