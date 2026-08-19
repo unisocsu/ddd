@@ -1,13 +1,29 @@
-name: Live Browser via Tmate
+name: Manual Tmate Session
+
 on: [workflow_dispatch]
 
 jobs:
   tmate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Install tmate
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tmate
 
-      # הפעלת סשן tmate שנותן גישת SSH חיה לשרת ה-CI
-      - name: Setup tmate session
-        uses: mxschmitt/action-tmate@v3
+      - name: Start tmate and get connection link
+        run: |
+          # יצירת סשן tmate ברקע
+          tmate -S /tmp/tmate.sock new-session -d
+          tmate -S /tmp/tmate.sock wait tmate-ready
+          
+          echo "=========================================="
+          echo "SSH Connection Command:"
+          tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}'
+          echo "=========================================="
+          echo "Web Connection URL:"
+          tmate -S /tmp/tmate.sock display -p '#{tmate_web}'
+          echo "=========================================="
+          
+          # השארת השרת פתוח למשך שעה או עד לסגירה
+          sleep 3600
