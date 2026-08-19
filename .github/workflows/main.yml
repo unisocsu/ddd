@@ -1,4 +1,17 @@
-- name: Start tmate session
+name: Manual Tmate Session
+
+on: [workflow_dispatch]
+
+jobs:
+  tmate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies and tmate
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tmate xvfb fluxbox curl
+
+      - name: Start tmate session
         run: |
           # הפעלת tmate ברקע בצורה תקינה באמצעות סוקט
           tmate -S /tmp/tmate.sock new-session -d
