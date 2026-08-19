@@ -6,10 +6,13 @@ jobs:
   tmate:
     runs-on: ubuntu-latest
     steps:
-      - name: Install tmate
+      - name: Install tmate and setup SSH key
         run: |
           sudo apt-get update
           sudo apt-get install -y tmate
+          # יצירת מפתח SSH אוטומטי כדי ש-tmate יוכל להתחבר
+          mkdir -p ~/.ssh
+          ssh-keygen -q -t rsa -N "" -f ~/.ssh/id_rsa
 
       - name: Start tmate and get connection link
         run: |
