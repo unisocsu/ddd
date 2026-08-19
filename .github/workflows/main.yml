@@ -31,4 +31,5 @@ jobs:
           echo "=========================================="
           
           # יצירת מנהרת TCP דרך pinggy.io על פורט 443 (שעובר חלק בכל רשת)
-          ssh -o StrictHostKeyChecking=no -p 443 -R 0:localhost:22 a.pinggy.io
+          # יצירת מנהרת TCP אמיתית לשרת ה-SSH
+  ssh -o StrictHostKeyChecking=no -p 443 -R 0:localhost:22 tcp@a.pinggy.io
