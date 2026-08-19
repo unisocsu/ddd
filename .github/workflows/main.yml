@@ -6,44 +6,36 @@ jobs:
   tmate:
     runs-on: ubuntu-latest
     steps:
-      - name: Install tmate and setup SSH key
+      - name: Install dependencies and tmate
         run: |
           sudo apt-get update
-          sudo apt-get install -y tmate
-          mkdir -p ~/.ssh
-          ssh-keygen -q -t rsa -N "" -f ~/.ssh/id_rsa
+          sudo apt-get install -y tmate xvfb fluxbox curl
 
-      - name: Start tmate with Debug Mode
+      - name: Start tmate session
         run: |
-          # הפעלת tmate במצב דיבוג (-v) כדי לראות למה הוא נתקע
-          tmate -S /tmp/tmate.sock -v new-session -d
+          # הפעלת tmate ברקע בצורה ישירה
+          tmate -k &
           
-          echo "Waiting for tmate connection with debug output..."
-          # המתנה של עד 30 שניות תוך הצגת סטטוס
-          for i in {1..30}; do
-            if tmate -S /tmp/tmate.sock has-session 2>/dev/null; then
-              LINK=$(tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}' 2>/dev/null)
-              if [ -n "$LINK" ]; then
-                echo "Connected successfully!"
-                echo "=========================================="
-                echo "SSH Connection Command:"
-                echo "$LINK"
-                echo "=========================================="
-                echo "Web Connection URL:"
-                tmate -S /tmp/tmate.sock display -p '#{tmate_web}'
-                echo "=========================================="
-                break
-              fi
+          # המתנה שהחיבור ייווצר והצגת הנתונים בלוגים מיד
+          echo "Waiting for tmate connection..."
+          for i in {1..20}; do
+            SSH_CMD=$(tmate display -p '#{tmate_ssh}' 2>/dev/null || true)
+            if [ -n "$SSH_CMD" ]; then
+              echo "=========================================="
+              echo "SSH Connection Command:"
+              echo "$SSH_CMD"
+              echo "=========================================="
+              echo "Web Connection URL:"
+              tmate display -p '#{tmate_web}'
+              echo "=========================================="
+              break
             fi
-            echo "Still waiting... ($i/30)"
-            sleep 2
+            sleep 3
           done
 
-          # אם אחרי 30 שניות אין קישור, נדפיס את לוג הדיבוג של tmate החוצה
-          if [ -z "$LINK" ]; then
-            echo "Connection timed out. Printing tmate debug log:"
-            cat /tmp/tmate.log 2>/dev/null || cat ~/.tmate.log 2>/dev/null || echo "No log file found."
-          fi
-
-          # השארת השרת פתוח למשך שעה
+          # הכנה של מסך וירטואלי ברקע למקרה שנרצה להריץ דפדפן בהמשך
+          export DISPLAY=:99
+          Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 &
+          
+          # השארת השרת פתוח לעבודה
           sleep 3600
