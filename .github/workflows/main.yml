@@ -10,20 +10,40 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y tmate
-          # יצירת מפתח SSH אוטומטי כדי ש-tmate יוכל להתחבר
           mkdir -p ~/.ssh
           ssh-keygen -q -t rsa -N "" -f ~/.ssh/id_rsa
 
-      - name: Start tmate and get connection link
+      - name: Start tmate with Debug Mode
         run: |
-          tmate -S /tmp/tmate.sock new-session -d
-          echo "Waiting for tmate connection..."
-          tmate -S /tmp/tmate.sock wait tmate-ready
-          echo "=========================================="
-          echo "SSH Connection Command:"
-          tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}'
-          echo "=========================================="
-          echo "Web Connection URL:"
-          tmate -S /tmp/tmate.sock display -p '#{tmate_web}'
-          echo "=========================================="
+          # הפעלת tmate במצב דיבוג (-v) כדי לראות למה הוא נתקע
+          tmate -S /tmp/tmate.sock -v new-session -d
+          
+          echo "Waiting for tmate connection with debug output..."
+          # המתנה של עד 30 שניות תוך הצגת סטטוס
+          for i in {1..30}; do
+            if tmate -S /tmp/tmate.sock has-session 2>/dev/null; then
+              LINK=$(tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}' 2>/dev/null)
+              if [ -n "$LINK" ]; then
+                echo "Connected successfully!"
+                echo "=========================================="
+                echo "SSH Connection Command:"
+                echo "$LINK"
+                echo "=========================================="
+                echo "Web Connection URL:"
+                tmate -S /tmp/tmate.sock display -p '#{tmate_web}'
+                echo "=========================================="
+                break
+              fi
+            fi
+            echo "Still waiting... ($i/30)"
+            sleep 2
+          done
+
+          # אם אחרי 30 שניות אין קישור, נדפיס את לוג הדיבוג של tmate החוצה
+          if [ -z "$LINK" ]; then
+            echo "Connection timed out. Printing tmate debug log:"
+            cat /tmp/tmate.log 2>/dev/null || cat ~/.tmate.log 2>/dev/null || echo "No log file found."
+          fi
+
+          # השארת השרת פתוח למשך שעה
           sleep 3600
