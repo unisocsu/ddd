@@ -6,6 +6,9 @@ jobs:
   ssh:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
       - name: Install GUI dependencies
         run: |
           sudo apt-get update
@@ -19,17 +22,10 @@ jobs:
 
       - name: Setup SSH and Start Tunnel
         run: |
-          # הגדרת סיסמה קבועה למשתמש runner
           echo "runner:MyPassword123" | sudo chpasswd
-          
-          # הפעלת שרת ה-SSH בתוך הראנר
           sudo service ssh start
-          
           echo "=========================================="
           echo "Starting Pinggy Tunnel..."
           echo "Password for SSH connection: MyPassword123"
           echo "=========================================="
-          
-          # יצירת מנהרת TCP דרך pinggy.io על פורט 443 (שעובר חלק בכל רשת)
-          # יצירת מנהרת TCP אמיתית לשרת ה-SSH
-  ssh -o StrictHostKeyChecking=no -p 443 -R 0:localhost:22 tcp@a.pinggy.io
+          ssh -o StrictHostKeyChecking=no -p 443 -R 0:localhost:22 tcp@a.pinggy.io
