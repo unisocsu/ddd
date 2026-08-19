@@ -1,18 +1,13 @@
-name: Remote Browser Access
+name: Live Browser via Tmate
 on: [workflow_dispatch]
 
 jobs:
-  remote-browser:
+  tmate:
     runs-on: ubuntu-latest
     steps:
-      - name: Start Browser Container
-        run: |
-          # הרצת קונטיינר דסקטופ ודפדפן שעובד על HTTP בפורט 80
-          docker run -d --shm-size=512m -p 80:80 dorowu/ubuntu-desktop-lxde-vnc
-          echo "Waiting for container to start..."
-          sleep 15
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Start Tunnel
-        run: |
-          # חשיפת פורט 80 החוצה דרך localhost.run
-          ssh -o StrictHostKeyChecking=no -R 80:localhost:80 nokey@localhost.run
+      # הפעלת סשן tmate שנותן גישת SSH חיה לשרת ה-CI
+      - name: Setup tmate session
+        uses: mxschmitt/action-tmate@v3
