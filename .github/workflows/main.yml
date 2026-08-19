@@ -1,4 +1,4 @@
-name: Cloudflare Tunnel SSH Session
+name: SSH via Pinggy
 
 on: [workflow_dispatch]
 
@@ -17,5 +17,18 @@ jobs:
           Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 &
           echo "DISPLAY=:99" >> $GITHUB_ENV
 
-      - name: Start SSH via Cloudflare Tunnel
-        uses: valeriangalliat/action-sshd-cloudflared@v4
+      - name: Setup SSH and Start Tunnel
+        run: |
+          # הגדרת סיסמה קבועה למשתמש runner
+          echo "runner:MyPassword123" | sudo chpasswd
+          
+          # הפעלת שרת ה-SSH בתוך הראנר
+          sudo service ssh start
+          
+          echo "=========================================="
+          echo "Starting Pinggy Tunnel..."
+          echo "Password for SSH connection: MyPassword123"
+          echo "=========================================="
+          
+          # יצירת מנהרת TCP דרך pinggy.io על פורט 443 (שעובר חלק בכל רשת)
+          ssh -o StrictHostKeyChecking=no -p 443 -R 0:localhost:22 a.pinggy.io
