@@ -1,20 +1,10 @@
-name: Manual Tmate Session
-
-on: [workflow_dispatch]
-
-jobs:
-  tmate:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Install tmate
+- name: Start tmate and get connection link
         run: |
-          sudo apt-get update
-          sudo apt-get install -y tmate
-
-      - name: Start tmate and get connection link
-        run: |
-          # יצירת סשן tmate ברקע
+          # הפעלת סשן tmate ברקע
           tmate -S /tmp/tmate.sock new-session -d
+          
+          # המתנה קצרה לווידוא שהחיבור מוכן
+          echo "Waiting for tmate connection..."
           tmate -S /tmp/tmate.sock wait tmate-ready
           
           echo "=========================================="
@@ -25,5 +15,5 @@ jobs:
           tmate -S /tmp/tmate.sock display -p '#{tmate_web}'
           echo "=========================================="
           
-          # השארת השרת פתוח למשך שעה או עד לסגירה
+          # השארת השרת פתוח למשך שעה
           sleep 3600
